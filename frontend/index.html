@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microservices Demo - Frontend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #booksDisplay, #ordersDisplay {
+            margin-top: 20px;
+        }
+
+        .book-item, .order-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+
+        .book-item:hover, .order-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .book-item h3, .order-item h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1.2em;
+        }
+
+        .book-item p, .order-item p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .price {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .total {
+            color: #dc3545;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            border-left: 4px solid #28a745;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Microservices Demo</h1>
+
+        <div class="grid">
+            <!-- Books Section -->
+            <div class="card">
+                <h2>📖 Books</h2>
+                <button onclick="viewAllBooks()">View All Books</button>
+                <div id="booksDisplay"></div>
+            </div>
+
+            <!-- Users Section -->
+            <div class="card">
+                <h2>👤 Users</h2>
+                <button onclick="viewAllUsers()">View All Users</button>
+                <div id="usersDisplay"></div>
+            </div>
+        </div>
+
+        <!-- Place Order Section -->
+        <div class="card">
+            <h2>🛒 Place Order</h2>
+            <form id="orderForm" onsubmit="placeOrder(event)">
+                <div class="form-group">
+                    <label for="userId">User ID:</label>
+                    <input type="number" id="userId" name="userId" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookId">Book ID:</label>
+                    <input type="number" id="bookId" name="bookId" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="quantity">Quantity:</label>
+                    <input type="number" id="quantity" name="quantity" min="1" value="1" required>
+                </div>
+                <button type="submit">Place Order</button>
+            </form>
+            <div id="orderMessage"></div>
+        </div>
+
+        <div class="grid">
+            <!-- Orders Section -->
+            <div class="card">
+                <h2>🧾 Orders</h2>
+                <button onclick="viewOrders()">View All Orders</button>
+                <div id="ordersDisplay"></div>
+            </div>
+
+            <!-- Payments Section -->
+            <div class="card">
+                <h2>💳 Payments</h2>
+                <button onclick="viewPayments()">View All Payments</button>
+                <div id="paymentsDisplay"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GATEWAY_URL = 'http://localhost:8000';
+
+        // View All Books
+        async function viewAllBooks() {
+            const displayDiv = document.getElementById('booksDisplay');
+            displayDiv.innerHTML = '<p style="text-align: center; color: #667eea;">Loading books...</p>';
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/books`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const books = result.data || result;
+
+                if (books.length === 0) {
+                    displayDiv.innerHTML = '<div class="empty-state">No books available</div>';
+                    return;
+                }
+
+                let html = '';
+                books.forEach(book => {
+                    html += `
+                        <div class="book-item">
+                            <h3>${book.title}</h3>
+                            <p><strong>ID:</strong> ${book.id}</p>
+                            <p class="price">Price: $${book.price.toFixed(2)}</p>
+                            <p><strong>Stock:</strong> ${book.stock} available</p>
+                        </div>
+                    `;
+                });
+
+                displayDiv.innerHTML = html;
+            } catch (error) {
+                displayDiv.innerHTML = `<div class="error">Error fetching books: ${error.message}</div>`;
+                console.error('Error:', error);
+            }
+        }
+
+        // View All Users
+        async function viewAllUsers() {
+            const displayDiv = document.getElementById('usersDisplay');
+            displayDiv.innerHTML = '<p style="text-align: center; color: #667eea;">Loading users...</p>';
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/users`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const users = result.data || result;
+
+                if (users.length === 0) {
+                    displayDiv.innerHTML = '<div class="empty-state">No users available</div>';
+                    return;
+                }
+
+                let html = '';
+                users.forEach(user => {
+                    html += `
+                        <div class="book-item">
+                            <h3>${user.name}</h3>
+                            <p><strong>ID:</strong> ${user.id}</p>
+                            <p><strong>Email:</strong> ${user.email}</p>
+                            <p class="price">Balance: $${user.balance.toFixed(2)}</p>
+                        </div>
+                    `;
+                });
+
+                displayDiv.innerHTML = html;
+            } catch (error) {
+                displayDiv.innerHTML = `<div class="error">Error fetching users: ${error.message}</div>`;
+                console.error('Error:', error);
+            }
+        }
+
+        // Place Order
+        async function placeOrder(event) {
+            event.preventDefault();
+
+            const userId = parseInt(document.getElementById('userId').value);
+            const bookId = parseInt(document.getElementById('bookId').value);
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const messageDiv = document.getElementById('orderMessage');
+
+            messageDiv.innerHTML = '<p style="color: #667eea;">Placing order...</p>';
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/orders`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ userId, bookId, quantity })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || `HTTP error! status: ${response.status}`);
+                }
+
+                const order = result.data || result;
+
+                messageDiv.innerHTML = `
+                    <div class="success">
+                        <strong>Order placed successfully!</strong><br>
+                        Order ID: ${order.id}<br>
+                        User ID: ${order.userId}<br>
+                        Book: ${order.bookTitle}<br>
+                        Quantity: ${order.quantity}<br>
+                        Total: $${order.total.toFixed(2)}<br>
+                        Payment ID: ${order.paymentId}<br>
+                        Status: ${order.status}
+                    </div>
+                `;
+
+                // Reset form
+                document.getElementById('orderForm').reset();
+
+                // Refresh displays
+                viewAllBooks();
+                viewAllUsers();
+
+                // Auto-clear success message after 5 seconds
+                setTimeout(() => {
+                    messageDiv.innerHTML = '';
+                }, 5000);
+
+            } catch (error) {
+                messageDiv.innerHTML = `<div class="error">Error placing order: ${error.message}</div>`;
+                console.error('Error:', error);
+            }
+        }
+
+        // View Orders
+        async function viewOrders() {
+            const displayDiv = document.getElementById('ordersDisplay');
+            displayDiv.innerHTML = '<p style="text-align: center; color: #667eea;">Loading orders...</p>';
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/orders`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const orders = result.data || result;
+
+                if (orders.length === 0) {
+                    displayDiv.innerHTML = '<div class="empty-state">No orders yet</div>';
+                    return;
+                }
+
+                let html = '';
+                orders.forEach(order => {
+                    const orderDate = new Date(order.timestamp).toLocaleString();
+                    html += `
+                        <div class="order-item">
+                            <h3>Order #${order.id}</h3>
+                            <p><strong>User ID:</strong> ${order.userId}</p>
+                            <p><strong>Book:</strong> ${order.bookTitle} (ID: ${order.bookId})</p>
+                            <p><strong>Quantity:</strong> ${order.quantity}</p>
+                            <p><strong>Price per unit:</strong> $${order.pricePerUnit.toFixed(2)}</p>
+                            <p class="total">Total: $${order.total.toFixed(2)}</p>
+                            <p><strong>Payment ID:</strong> ${order.paymentId}</p>
+                            <p><strong>Status:</strong> ${order.status}</p>
+                            <p style="color: #999; font-size: 0.9em;"><strong>Date:</strong> ${orderDate}</p>
+                        </div>
+                    `;
+                });
+
+                displayDiv.innerHTML = html;
+            } catch (error) {
+                displayDiv.innerHTML = `<div class="error">Error fetching orders: ${error.message}</div>`;
+                console.error('Error:', error);
+            }
+        }
+
+        // View Payments
+        async function viewPayments() {
+            const displayDiv = document.getElementById('paymentsDisplay');
+            displayDiv.innerHTML = '<p style="text-align: center; color: #667eea;">Loading payments...</p>';
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/payments`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const payments = result.data || result;
+
+                if (payments.length === 0) {
+                    displayDiv.innerHTML = '<div class="empty-state">No payments yet</div>';
+                    return;
+                }
+
+                let html = '';
+                payments.forEach(payment => {
+                    const paymentDate = new Date(payment.timestamp).toLocaleString();
+                    html += `
+                        <div class="order-item">
+                            <h3>Payment #${payment.id}</h3>
+                            <p><strong>User ID:</strong> ${payment.userId}</p>
+                            <p><strong>Order ID:</strong> ${payment.orderId}</p>
+                            <p class="total">Amount: $${payment.amount.toFixed(2)}</p>
+                            <p><strong>Description:</strong> ${payment.description}</p>
+                            <p><strong>Status:</strong> <span style="color: ${payment.status === 'completed' ? '#28a745' : '#dc3545'}">${payment.status}</span></p>
+                            <p style="color: #999; font-size: 0.9em;"><strong>Date:</strong> ${paymentDate}</p>
+                        </div>
+                    `;
+                });
+
+                displayDiv.innerHTML = html;
+            } catch (error) {
+                displayDiv.innerHTML = `<div class="error">Error fetching payments: ${error.message}</div>`;
+                console.error('Error:', error);
+            }
+        }
+
+        // Load data on page load
+        window.addEventListener('load', () => {
+            viewAllBooks();
+            viewAllUsers();
+        });
+    </script>
+</body>
+</html>
